@@ -1,4 +1,5 @@
-// The 404 page's toy: drag the plug into the outlet, and the router sends you to a project page at random.
+// The 404 page's toy: drag the plug into the outlet, dolphins leap out of the router to say goodbye, and it
+// sends you to a project page at random.
 // Everything is drawn in the page's SVG; this only moves the plug and redraws the cord.
 (() => {
   const svg = document.querySelector(".unplugged svg");
@@ -6,6 +7,7 @@
   const plug = svg.querySelector(".plug");
   const cord = svg.querySelector(".cord");
   const say = document.querySelector(".unplugged .say");
+  const pod = svg.querySelector(".pod");
   const PAGES = ["/fil/", "/sempere/", "/matine/", "/kidsplay/"];
   const PORT = { x: 262, y: 188 }; // where the cord leaves the router
   const SOCKET = { x: 572, y: 152 }; // centre of the outlet
@@ -53,8 +55,44 @@
     svg.classList.remove("near", "held");
     svg.classList.add("on");
     plug.removeAttribute("tabindex");
-    say.textContent = "So long, and thanks for all the fish.";
-    setTimeout(() => location.assign(PAGES[Math.floor(Math.random() * PAGES.length)]), 1600);
+    say.textContent = "“So long, and thanks for all the fish.”";
+    say.classList.add("bye");
+    if (!calm) leap();
+    setTimeout(() => location.assign(PAGES[Math.floor(Math.random() * PAGES.length)]), calm ? 1800 : 2900);
+  };
+  // Each dolphin leaves the top of the router on its own arc, nose first, and dives out of sight below the floor.
+  const leap = () => {
+    const G = 880;
+    const jumps = [
+      { x: 150, vx: 150, vy: -500, at: 350 },
+      { x: 120, vx: -95, vy: -455, at: 520 },
+      { x: 185, vx: 215, vy: -535, at: 700 },
+      { x: 140, vx: 60, vy: -560, at: 900 },
+      { x: 200, vx: 265, vy: -470, at: 1080 },
+      { x: 105, vx: -60, vy: -520, at: 1260 },
+    ].map((j) => {
+      const el = svg.querySelector("#dolphin").cloneNode(true);
+      el.removeAttribute("id");
+      pod.append(el);
+      return { ...j, el };
+    });
+    const t0 = performance.now();
+    const frame = (now) => {
+      let busy = false;
+      for (const j of jumps) {
+        const t = (now - t0 - j.at) / 1000;
+        if (t < 0) { busy = true; continue; }
+        const x = j.x + j.vx * t;
+        const y = 168 + j.vy * t + (G * t * t) / 2;
+        if (y > 330) { j.el.remove(); continue; }
+        busy = true;
+        const tilt = (Math.atan2(j.vy + G * t, Math.abs(j.vx)) * 180) / Math.PI;
+        j.el.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${j.vx < 0 ? -1 : 1} 1) rotate(${tilt.toFixed(1)})`);
+        j.el.classList.add("out");
+      }
+      if (busy) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
   };
   const drop = () => {
     if (calm) return move(at.x, FLOOR);
