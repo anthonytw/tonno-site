@@ -1,5 +1,5 @@
 // The 404 page's toy: drag the plug into the outlet, dolphins leap out of the router to say goodbye, and it
-// sends you to a project page at random. Nothing on the page says so: it is there to be found.
+// sends you somewhere at random: a project's home page, or a blog post or research page on the maker's site. Nothing on the page says so: it is there to be found.
 // Everything is drawn in the page's SVG; this only moves the plug and redraws the cord.
 (() => {
   const svg = document.querySelector(".unplugged svg");
@@ -9,9 +9,10 @@
   const say = document.querySelector(".unplugged .say");
   const pod = svg.querySelector(".pod");
   const halo = svg.querySelector(".halo");
-  // The four projects here, and a few research projects on the maker's own site.
-  const MORE = "https://me.anthonywertz.com/research/";
-  const PAGES = ["/fil/", "/sempere/", "/matine/", "/kidsplay/", ...["waffle", "notch", "tegsense", "posey", "horton"].map((p) => `${MORE}${p}/`)];
+  // Lists of pages, one per kind (the 404 page writes them at build time: src/data/destinations.ts).
+  const KINDS = JSON.parse(svg.dataset.pages || "[]");
+  const any = (list) => list[Math.floor(Math.random() * list.length)];
+  const somewhere = () => (KINDS.length ? any(any(KINDS)) : "/");
   const PORT = { x: 262, y: 188 }; // where the cord leaves the router
   const SOCKETS = [{ x: 572, y: 152 }, { x: 572, y: 202 }]; // either one works
   const HALF = 27; // half the plug's width: the cord joins its left edge
@@ -65,7 +66,7 @@
     say.textContent = "“So long, and thanks for all the fish.”";
     say.classList.add("bye");
     if (!calm) leap();
-    setTimeout(() => location.assign(PAGES[Math.floor(Math.random() * PAGES.length)]), calm ? 1800 : 2900);
+    setTimeout(() => location.assign(somewhere()), calm ? 1800 : 2900);
   };
   // Each dolphin leaves the top of the router on its own arc, nose first, and dives out of sight below the floor.
   const leap = () => {
