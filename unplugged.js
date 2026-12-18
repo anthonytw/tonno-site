@@ -1,5 +1,5 @@
 // The 404 page's toy: drag the plug into the outlet, dolphins leap out of the router to say goodbye, and it
-// sends you to a project page at random.
+// sends you to a project page at random. Nothing on the page says so: it is there to be found.
 // Everything is drawn in the page's SVG; this only moves the plug and redraws the cord.
 (() => {
   const svg = document.querySelector(".unplugged svg");
@@ -8,9 +8,12 @@
   const cord = svg.querySelector(".cord");
   const say = document.querySelector(".unplugged .say");
   const pod = svg.querySelector(".pod");
-  const PAGES = ["/fil/", "/sempere/", "/matine/", "/kidsplay/"];
+  const halo = svg.querySelector(".halo");
+  // The four projects here, and a few research projects on the maker's own site.
+  const MORE = "https://me.anthonywertz.com/research/";
+  const PAGES = ["/fil/", "/sempere/", "/matine/", "/kidsplay/", ...["waffle", "notch", "tegsense", "posey", "horton"].map((p) => `${MORE}${p}/`)];
   const PORT = { x: 262, y: 188 }; // where the cord leaves the router
-  const SOCKET = { x: 572, y: 152 }; // centre of the outlet
+  const SOCKETS = [{ x: 572, y: 152 }, { x: 572, y: 202 }]; // either one works
   const HALF = 27; // half the plug's width: the cord joins its left edge
   const FLOOR = 250;
   const REACH = 400; // cord length
@@ -40,17 +43,21 @@
       y = PORT.y + (dy / d) * REACH;
     }
     at = { x, y };
+    const s = nearest();
+    halo.setAttribute("cy", s.y);
     svg.classList.toggle("near", near());
     draw();
   };
-  const near = () => Math.hypot(at.x - SOCKET.x, at.y - SOCKET.y) < SNAP;
+  const gap = (s) => Math.hypot(at.x - s.x, at.y - s.y);
+  const nearest = () => (gap(SOCKETS[1]) < gap(SOCKETS[0]) ? SOCKETS[1] : SOCKETS[0]);
+  const near = () => gap(nearest()) < SNAP;
   const point = (e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
 
   const connect = () => {
     if (done) return;
     done = true;
     cancelAnimationFrame(falling);
-    at = { ...SOCKET };
+    at = { ...(near() ? nearest() : SOCKETS[0]) };
     draw();
     svg.classList.remove("near", "held");
     svg.classList.add("on");
