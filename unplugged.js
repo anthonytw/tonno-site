@@ -63,10 +63,34 @@
     svg.classList.remove("near", "held");
     svg.classList.add("on");
     plug.removeAttribute("tabindex");
-    say.textContent = "“So long, and thanks for all the fish.”";
-    say.classList.add("bye");
+    farewell("“So long, and thanks for all the fish.”");
     if (!calm) leap();
     setTimeout(() => location.assign(somewhere()), calm ? 1800 : 2900);
+  };
+  // The goodbye, with a wave running through it: each letter hops a little after the one before. Screen readers
+  // get the plain sentence, and the letters are hidden from them.
+  const farewell = (text) => {
+    say.classList.add("bye");
+    if (calm) return void (say.textContent = text);
+    const plain = document.createElement("span");
+    plain.className = "plain";
+    plain.textContent = text;
+    const wave = document.createElement("span");
+    wave.setAttribute("aria-hidden", "true");
+    let i = 0;
+    text.split(" ").forEach((word, n) => {
+      if (n) wave.append(" ");
+      const w = document.createElement("span");
+      w.className = "word";
+      for (const ch of word) {
+        const l = document.createElement("span");
+        l.textContent = ch;
+        l.style.animationDelay = `${i++ * 45}ms`;
+        w.append(l);
+      }
+      wave.append(w);
+    });
+    say.replaceChildren(plain, wave);
   };
   // Each dolphin leaves the top of the router on its own arc, nose first, and dives out of sight below the floor.
   const leap = () => {
